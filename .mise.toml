@@ -23,7 +23,7 @@ PIP_INDEX_URL = "{{ get_env(name='PIP_INDEX_URL', default='') }}"
 
 [tools]
 "aqua:casey/just" = "1.59.0"
-"aqua:rvben/rumdl" = "v0.3.4"
+"aqua:rvben/rumdl" = "v0.3.5"
 "aqua:google/yamlfmt" = "v0.21.0"
 "aqua:rhysd/actionlint" = "v1.7.12"
 "aqua:zricethezav/gitleaks" = "v8.30.1"
