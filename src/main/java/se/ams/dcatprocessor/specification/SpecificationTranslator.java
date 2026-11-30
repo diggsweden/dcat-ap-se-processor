@@ -9,10 +9,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import se.ams.dcatprocessor.rdf.DcatException;
 import se.ams.dcatprocessor.specification.DcatCardinality.Condition;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Turns the parsed bundle.json into {@link DcatProperty} objects.
@@ -92,10 +91,10 @@ public class SpecificationTranslator {
         }
         List<DcatProperty> childNodes = new ArrayList<>();
         for (JsonNode item : items) {
-            if (item.isTextual()) {
-                DcatProperty referenced = properties.get(item.asText());
+            if (item.isString()) {
+                DcatProperty referenced = properties.get(item.asString());
                 if (referenced == null) {
-                    throw new DcatException("Bundle node " + text(raw, "id") + " references unknown id: " + item.asText());
+                    throw new DcatException("Bundle node " + text(raw, "id") + " references unknown id: " + item.asString());
                 }
                 childNodes.add(referenced);
             } else {
@@ -163,15 +162,15 @@ public class SpecificationTranslator {
         if (raw == null) {
             return List.of();
         }
-        if (raw.isTextual()) {
-            return List.of(raw.asText());
+        if (raw.isString()) {
+            return List.of(raw.asString());
         }
         if (!raw.isArray()) {
             return List.of();
         }
         List<String> values = new ArrayList<>();
         for (JsonNode element : raw) {
-            values.add(element.asText());
+            values.add(element.asString());
         }
         return List.copyOf(values);
     }
@@ -205,7 +204,7 @@ public class SpecificationTranslator {
         for (JsonNode choice : raw) {
             JsonNode value = choice.get("value");
             if (value != null) {
-                values.add(value.asText());
+                values.add(value.asString());
             }
         }
         return List.copyOf(values);
@@ -217,7 +216,7 @@ public class SpecificationTranslator {
         if(value == null || value.isNull()){
             return null;
         }
-        return value.asText();
+        return value.asString();
     }
 
     private Integer integer(JsonNode raw, String field) {

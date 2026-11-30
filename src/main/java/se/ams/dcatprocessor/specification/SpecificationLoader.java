@@ -11,9 +11,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import se.ams.dcatprocessor.rdf.DcatException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Reads the DCAT-AP-SE bundle from the classpath.
@@ -36,7 +36,7 @@ public class SpecificationLoader {
             SpecificationTranslator translator = new SpecificationTranslator();
             return translator.translate(new ObjectMapper().readTree(inputStream));
 
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) {
             throw new DcatException("Failed to load DCAT spec at: " + bundlePath);
         }
     }
