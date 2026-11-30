@@ -14,9 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import se.ams.dcatprocessor.rdf.DcatException;
+import tools.jackson.databind.ObjectMapper;
 
 class SpecificationTranslatorTest {
 

@@ -5,6 +5,7 @@
 package se.ams.dcatprocessor.controller;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -16,9 +17,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 @RestController
 class ApiInfoController {
@@ -44,15 +44,15 @@ class ApiInfoController {
     }
 
     private static Map<String, String> readAPIInfoFacts(Resource specification) throws IOException {
-        JsonNode info = new ObjectMapper(new YAMLFactory())
-            .readTree(specification.getInputStream())
-            .get("info");
-
-        return Map.of(
-            "apiName", info.get("title").asText(),
-            "apiVersion", info.get("version").asText(),
-            "apiReleased", info.get("x-api-released").asText(),
-            "apiStatus", info.get("x-api-status").asText());
+        try (InputStream in = specification.getInputStream()) {
+            JsonNode info = new YAMLMapper().readTree(in).get("info");
+            
+            return Map.of(
+                "apiName", info.get("title").asString(),
+                "apiVersion", info.get("version").asString(),
+                "apiReleased", info.get("x-api-released").asString(),
+                "apiStatus", info.get("x-api-status").asString());
+        }
     }
 
     /**

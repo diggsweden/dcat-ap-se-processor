@@ -22,18 +22,18 @@ import org.yaml.snakeyaml.nodes.ScalarNode;
 import org.yaml.snakeyaml.nodes.SequenceNode;
 import org.yaml.snakeyaml.nodes.Tag;
 
-import com.fasterxml.jackson.core.JsonEncoding;
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonGenerator;
-
 import se.ams.dcatprocessor.models.ApiSource;
 import se.ams.dcatprocessor.models.ApiSpecFile;
 import se.ams.dcatprocessor.rdf.DcatException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonEncoding;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.json.JsonMapper;
 
 public class ApiDefinitionParser {
     
     public enum ApiSpecSyntax { JSON, YAML_RAML, UNKNOWN }
-
+    
     // Top-level blocks that can appear directly in an input document.
     public static final List<String> TOP_LEVEL_DCAT_BLOCKS  = List.of(
         "dcat-catalog",
@@ -95,10 +95,10 @@ public class ApiDefinitionParser {
     }
 
     private static String getFileApiYamlRaml(String apiSpec) throws DcatException {
-        JsonFactory factory = new JsonFactory();
+        JsonMapper jsonMapper = JsonMapper.builder().build();
 
         try (ByteArrayOutputStream output = new ByteArrayOutputStream();
-            JsonGenerator generator = factory.createGenerator(output, JsonEncoding.UTF8)) {
+            JsonGenerator generator = jsonMapper.createGenerator(output, JsonEncoding.UTF8)) {
 
             Yaml yamlParser = new Yaml();
             yamlParser.addImplicitResolver(Tag.YAML, Pattern.compile("^(!)$"), "!");
@@ -110,7 +110,7 @@ public class ApiDefinitionParser {
             String jsonString = output.toString(StandardCharsets.UTF_8);
             return new JSONObject(jsonString).toString();
             
-        } catch (IOException | YAMLException | JSONException e) {
+        } catch (IOException | JacksonException | YAMLException | JSONException e) {
             throw new DcatException("Invalid format, failed to parse YAML/RAML");
         }
     }
@@ -131,13 +131,13 @@ public class ApiDefinitionParser {
         return false;
     }
 
-    private static void build(Node yaml, JsonGenerator generator) throws IOException {
+    private static void build(Node yaml, JsonGenerator generator) {
         if (yaml instanceof MappingNode) {
             final MappingNode mappingNode = (MappingNode) yaml;
             generator.writeStartObject();
             for (NodeTuple tuple : mappingNode.getValue()) {
                 if (tuple.getKeyNode() instanceof ScalarNode) {
-                    generator.writeFieldName(((ScalarNode) tuple.getKeyNode()).getValue());
+                    generator.writeName(((ScalarNode) tuple.getKeyNode()).getValue());
                 }
                 build(tuple.getValueNode(), generator);
             }
