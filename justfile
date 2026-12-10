@@ -2,13 +2,8 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
-# Quality checks and automation for reusable-ci
+# Quality checks and automation for DCAT-AP-SE Processor
 # Run 'just' to see available commands
-
-devtools_repo := env("DEVBASE_CHECK_REPO", "https://github.com/diggsweden/devbase-check")
-devtools_dir := env("XDG_DATA_HOME", env("HOME") + "/.local/share") + "/devbase-check"
-lint := devtools_dir + "/linters"
-colors := devtools_dir + "/utils/colors.sh"
 
 # Color variables
 CYAN_BOLD := "\\033[1;36m"
@@ -23,9 +18,9 @@ NC := "\\033[0m"
 
 # Display available recipes
 default:
-    @printf "{{CYAN_BOLD}} Reusable CI{{NC}}\n"
+    @printf "{{ CYAN_BOLD }} DCAT-AP-SE Processor{{ NC }}\n"
     @printf "\n"
-    @printf "Quick start: {{GREEN}}just setup-devtools{{NC}} | {{BLUE}}just verify{{NC}} | {{MAGENTA}}just lint-all{{NC}}\n"
+    @printf "Quick start: {{ GREEN }}just setup-devtools{{ NC }} | {{ BLUE }}just verify{{ NC }} | {{ MAGENTA }}just lint-all{{ NC }}\n"
     @printf "\n"
     @just --list --unsorted
 
@@ -36,30 +31,12 @@ default:
 # ▪ Setup devtools (clone or update from XDG_DATA_HOME)
 [group('setup')]
 setup-devtools:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [[ -d "{{devtools_dir}}" ]]; then
-        # setup.sh handles update checks with 1-hour cache
-        if [[ -f "{{devtools_dir}}/scripts/setup.sh" ]]; then
-            "{{devtools_dir}}/scripts/setup.sh" "{{devtools_repo}}" "{{devtools_dir}}"
-        fi
-    else
-        printf "Cloning devbase-check to %s...\n" "{{devtools_dir}}"
-        mkdir -p "$(dirname "{{devtools_dir}}")"
-        git clone --depth 1 "{{devtools_repo}}" "{{devtools_dir}}"
-        git -C "{{devtools_dir}}" fetch --tags --depth 1 --quiet
-        latest=$(git -C "{{devtools_dir}}" describe --tags --abbrev=0 origin/main 2>/dev/null || echo "")
-        if [[ -n "$latest" ]]; then
-            git -C "{{devtools_dir}}" fetch --depth 1 origin tag "$latest" --quiet
-            git -C "{{devtools_dir}}" checkout "$latest" --quiet
-        fi
-        printf "Installed devbase-check %s\n" "${latest:-main}"
-    fi
+    @mise install
 
 # Check required tools are installed
 [group('setup')]
-check-tools: _ensure-devtools
-    @{{devtools_dir}}/scripts/check-tools.sh --check-devtools mise git just rumdl yamlfmt actionlint gitleaks shellcheck shfmt gommitlint reuse
+check-tools:
+    @mise exec -- nanolinter check-tools --required-for-plan
 
 # Install tools via mise (alias for tools-install)
 [group('setup')]
@@ -67,30 +44,30 @@ install: tools-install
 
 # Install tools via mise
 [group('setup')]
-tools-install: _ensure-devtools _install-apt-tools
+tools-install: _install-apt-tools
     #!/usr/bin/env bash
-    source "{{colors}}"
-    just_header "Install development tools" "mise install"
-    just_run "Tools installation" mise install
+    set -euo pipefail
+    printf '%s\n' "Install development tools" "mise install"
+    mise install
 
 # Update tools via mise
 [group('setup')]
-tools-update: _ensure-devtools _install-apt-tools
+tools-update: _install-apt-tools
     #!/usr/bin/env bash
-    source "{{colors}}"
-    just_header "Update development tools" "mise upgrade && mise install"
-    just_run "Tools update" mise upgrade
-    just_run "Tools update" mise install
+    set -euo pipefail
+    printf '%s\n' "Update development tools" "mise upgrade && mise install"
+    mise upgrade
+    mise install
 
 # Install packages with apt
 [group('setup')]
 _install-apt-tools:
     #!/usr/bin/env bash
-    source "{{colors}}"
-    just_header "Install apt tools" "apt-get update && apt-get install libxml2-utils"
+    set -euo pipefail
+    printf '%s\n' "Install apt tools" "apt-get update && apt-get install libxml2-utils"
     if ! command -v xmllint &>/dev/null; then   
-        just_run "Update apt cache" sudo apt-get update -qq
-        just_run "Install libxml2-utils" sudo apt-get install -y -qq libxml2-utils 
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq libxml2-utils
     fi
 
 # ==================================================================================== #
@@ -99,7 +76,7 @@ _install-apt-tools:
 
 # ▪ Run linting and tests
 [group('verify')]
-verify: _ensure-devtools
+verify:
     @just lint
     @just test
 
@@ -112,48 +89,48 @@ verify: _ensure-devtools
 lint: lint-all
 
 [group('lint')]
-lint-all: _ensure-devtools
-    @{{devtools_dir}}/scripts/verify.sh
+lint-all:
+    @mise exec -- nanolinter verify
 
 # Validate version control
 [group('lint')]
 lint-version-control:
-    @{{lint}}/version-control.sh
+    @mise exec -- nanolinter lint version-control
 
 # Validate commit messages (gommitlint)
 [group('lint')]
 lint-commits:
-    @{{lint}}/commits.sh
+    @mise exec -- nanolinter lint commits
 
 # Scan for secrets (gitleaks)
 [group('lint')]
 lint-secrets:
-    @{{lint}}/secrets.sh
+    @mise exec -- nanolinter lint secrets
 
 # Lint YAML files (yamlfmt)
 [group('lint')]
 lint-yaml:
-    @{{lint}}/yaml.sh check
+    @mise exec -- nanolinter lint yaml
 
 # Lint markdown files
 [group('lint')]
 lint-markdown:
-    @{{lint}}/markdown.sh check
+    @mise exec -- nanolinter lint markdown
 
 # Lint shell scripts (shellcheck)
 [group('lint')]
 lint-shell:
-    @{{lint}}/shell.sh
+    @mise exec -- nanolinter lint shell
 
 # Check shell formatting (shfmt)
 [group('lint')]
 lint-shell-fmt:
-    @{{lint}}/shell-fmt.sh check
+    @mise exec -- nanolinter lint shell-format
 
 # Lint GitHub Actions (actionlint)
 [group('lint')]
 lint-actions:
-    @{{lint}}/github-actions.sh
+    @mise exec -- nanolinter lint actions
 
 # Validate reusable workflow contracts
 [group('lint')]
@@ -163,17 +140,17 @@ lint-workflow-contracts:
 # Check license compliance
 [group('lint')]
 lint-license:
-    @{{lint}}/license.sh
+    @mise exec -- nanolinter lint license
 
 # Lint containers
 [group('lint')]
 lint-container:
-    @{{lint}}/container.sh
+    @mise exec -- nanolinter lint container
 
 # Lint XML files
 [group('lint')]
 lint-xml:
-    @{{lint}}/xml.sh
+    @mise exec -- nanolinter lint xml
 
 # ==================================================================================== #
 # LINT-FIX - Auto-fix linting violations
@@ -181,25 +158,25 @@ lint-xml:
 
 # ▪ Fix all auto-fixable issues
 [group('lint-fix')]
-lint-fix: _ensure-devtools lint-yaml-fix lint-markdown-fix lint-shell-fmt-fix
+lint-fix: lint-yaml-fix lint-markdown-fix lint-shell-fmt-fix
     #!/usr/bin/env bash
-    source "{{colors}}"
-    just_success "All auto-fixes completed"
+    set -euo pipefail
+    printf '%s\n' "All auto-fixes completed"
 
 # Fix YAML formatting
 [group('lint-fix')]
 lint-yaml-fix:
-    @{{lint}}/yaml.sh fix
+    @mise exec -- nanolinter lint yaml --fix
 
 # Fix markdown formatting
 [group('lint-fix')]
 lint-markdown-fix:
-    @{{lint}}/markdown.sh fix
+    @mise exec -- nanolinter lint markdown --fix
 
 # Fix shell formatting
 [group('lint-fix')]
 lint-shell-fmt-fix:
-    @{{lint}}/shell-fmt.sh fix
+    @mise exec -- nanolinter lint shell-format --fix
 
 # ==================================================================================== #
 # TEST - Run tests
@@ -208,7 +185,3 @@ lint-shell-fmt-fix:
 # ==================================================================================== #
 # INTERNAL
 # ==================================================================================== #
-
-[private]
-_ensure-devtools:
-    @just setup-devtools
