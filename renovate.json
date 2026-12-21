@@ -23,33 +23,38 @@
       "matchManagers": ["maven"],
       "matchUpdateTypes": ["major"],
       "addLabels": ["java", "dependencies", "major-update"],
-      "groupName": "java major"
+      "groupName": "java major",
+      "minimumReleaseAge": "7 days"
     },
     {
       "description": "Maven dependencies - Non-major updates",
       "matchManagers": ["maven"],
       "matchUpdateTypes": ["minor", "patch"],
       "addLabels": ["java", "dependencies"],
-      "groupName": "java non-major"
+      "groupName": "java non-major",
+      "minimumReleaseAge": "7 days"
     },
     {
       "description": "Docker base images",
       "matchManagers": ["dockerfile"],
-      "addLabels": ["docker", "infrastructure"]
+      "addLabels": ["docker", "infrastructure"],
+      "minimumReleaseAge": "7 days"
     },
     {
       "description": "Mise tools - Major updates",
       "matchManagers": ["mise"],
       "matchUpdateTypes": ["major"],
       "addLabels": ["tools", "major-update"],
-      "groupName": "mise major"
+      "groupName": "mise major",
+      "minimumReleaseAge": "7 days"
     },
     {
       "description": "Mise tools - Non-major updates",
       "matchManagers": ["mise"],
       "matchUpdateTypes": ["minor", "patch"],
       "addLabels": ["tools"],
-      "groupName": "mise non-major"
+      "groupName": "mise non-major",
+      "minimumReleaseAge": "7 days"
     },
     {
       "description": "Security and compliance tools",
@@ -60,7 +65,8 @@
         "aqua:rhysd/actionlint"
       ],
       "addLabels": ["security-tools"],
-      "groupName": "security tools"
+      "groupName": "security tools",
+      "minimumReleaseAge": "7 days"
     },
     {
       "description": "Documentation and build tools",
@@ -72,7 +78,8 @@
         "aqua:casey/just"
       ],
       "addLabels": ["documentation"],
-      "groupName": "documentation tools"
+      "groupName": "documentation tools",
+      "minimumReleaseAge": "7 days"
     }
   ]
 }
